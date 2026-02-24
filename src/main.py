@@ -10,9 +10,6 @@ import json
 from agent import triage_ticket
 
 def main():
-
-    conversation_history = []
-    
     tickets = [
         (
             "TKT-001",
@@ -34,9 +31,9 @@ def main():
     for ticket_id, ticket_text in tickets:
         print(f"\nProcessing {ticket_id}...")
         
-        # We share the history so the model can learn classification patterns 
-        # across the sequence of tickets during this batch run.
-        result = triage_ticket(ticket_text, ticket_id, conversation_history)
+        # Each ticket is an independent classification task, so we start
+        # with a fresh conversation history to avoid cross-ticket contamination.
+        result = triage_ticket(ticket_text, ticket_id)
         
         print(json.dumps(result, indent=2))
 

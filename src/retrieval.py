@@ -165,13 +165,23 @@ def embed_query(query_text):
         if pattern in query_lower or query_lower in pattern:
             return embedding
 
-    # Fallback: category keyword weighting
-    categories = ["network", "software", "hardware", "access"]
+    # Fallback: keyword weighting with synonyms so real user language
+    # ("vpn", "screen", "dock", etc.) maps to the right category.
+    KEYWORD_TO_CATEGORY = {
+        "network": 0, "vpn": 0, "dns": 0, "wifi": 0, "internet": 0, "firewall": 0,
+        "software": 1, "excel": 1, "office": 1, "crash": 1, "install": 1, "app": 1, "add-in": 1,
+        "hardware": 2, "laptop": 2, "screen": 2, "dock": 2, "monitor": 2, "keyboard": 2, "printer": 2,
+        "access": 3, "password": 3, "login": 3, "permission": 3, "salesforce": 3, "sso": 3, "okta": 3,
+    }
+
     base = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]
-    for i, cat in enumerate(categories):
-        if cat in query_lower:
-            base[i] = 0.85
-            base[i + 4] = 0.80
+    matched = False
+    for keyword, cat_idx in KEYWORD_TO_CATEGORY.items():
+        if keyword in query_lower:
+            base[cat_idx] = max(base[cat_idx], 0.85)
+            base[cat_idx + 4] = max(base[cat_idx + 4], 0.80)
+            matched = True
+
     return base
 
 
