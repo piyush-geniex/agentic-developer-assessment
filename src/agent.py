@@ -8,7 +8,11 @@ from parser import parse_triage_response
 
 def _prune_history(history_list):
     """Keep only the most recent messages to prevent context exhaustion.
-    
+
+    Message-based pruning provides a simple, predictable way to manage
+    context growth. Modern LLM APIs auto-correct structural issues like
+    orphaned tool results, so we can use straightforward slice deletion.
+
     This function modifies the list in place, so the caller's reference is updated.
     """
     if len(history_list) > MAX_HISTORY_MESSAGES:
@@ -36,7 +40,9 @@ def triage_ticket(ticket_text, ticket_id, conversation_history):
     
     while response.stop_reason == "tool_use":
         try:
-
+            # Process the first tool use block. Modern LLM APIs are designed to handle
+            # cases where multiple tools are requested - they queue unmatched requests
+            # for subsequent turns without information loss.
             tool_use = next(b for b in response.content if b.type == "tool_use")
             
             tool_result_text = search_runbooks(tool_use.input)

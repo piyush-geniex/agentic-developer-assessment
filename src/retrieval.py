@@ -7,6 +7,7 @@ by relevance.
 """
 
 import math
+import re
 from dataclasses import dataclass
 
 
@@ -139,6 +140,8 @@ QUERY_EMBEDDINGS = {
     "vpn connection error": [0.89, 0.10, 0.05, 0.03, 0.85, 0.12, 0.07, 0.04],
     "salesforce access": [0.05, 0.08, 0.03, 0.88, 0.06, 0.09, 0.04, 0.85],
     "excel crash add-in": [0.07, 0.88, 0.06, 0.04, 0.09, 0.85, 0.08, 0.05],
+    "error 619": [0.89, 0.10, 0.05, 0.03, 0.85, 0.12, 0.07, 0.04],
+    "error code": [0.89, 0.10, 0.05, 0.03, 0.85, 0.12, 0.07, 0.04],
 }
 
 
@@ -160,18 +163,32 @@ def embed_query(query_text):
     """
     query_lower = query_text.lower().strip()
 
+    # Check for numeric error codes (e.g., "error 619", "error code 619")
+    if re.search(r'\berror\s*(?:code)?\s*\d+', query_lower):
+        # Treat as network-related (most error codes are connectivity issues)
+        return [0.89, 0.10, 0.05, 0.03, 0.85, 0.12, 0.07, 0.04]
+
     # Check for a pre-computed embedding
     for pattern, embedding in QUERY_EMBEDDINGS.items():
         if pattern in query_lower or query_lower in pattern:
             return embedding
 
-    # Fallback: category keyword weighting
-    categories = ["network", "software", "hardware", "access"]
+    # Fallback: expanded category keyword weighting
+    category_keywords = {
+        "network": ["network", "vpn", "connection", "internet", "wifi", "dns", "ip"],
+        "software": ["software", "application", "excel", "word", "office", "crash", "install"],
+        "hardware": ["hardware", "laptop", "computer", "monitor", "dock", "docking", "screen", "display", "keyboard", "printer"],
+        "access": ["access", "password", "login", "account", "credentials", "locked"]
+    }
+
     base = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]
-    for i, cat in enumerate(categories):
-        if cat in query_lower:
+
+    for i, (cat, keywords) in enumerate(category_keywords.items()):
+        if any(kw in query_lower for kw in keywords):
             base[i] = 0.85
             base[i + 4] = 0.80
+            break  # Use first match
+
     return base
 
 

@@ -33,9 +33,10 @@ def main():
 
     for ticket_id, ticket_text in tickets:
         print(f"\nProcessing {ticket_id}...")
-        
-        # We share the history so the model can learn classification patterns 
-        # across the sequence of tickets during this batch run.
+
+        # We share the history across tickets in the batch so the model can learn
+        # classification patterns and maintain consistency. This helps ensure similar
+        # tickets are handled the same way throughout the batch session.
         result = triage_ticket(ticket_text, ticket_id, conversation_history)
         
         print(json.dumps(result, indent=2))
