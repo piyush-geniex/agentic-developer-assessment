@@ -14,4 +14,4 @@ MAX_HISTORY_MESSAGES = 10
 
 # RAG retrieval settings
 SIMILARITY_THRESHOLD = 0.85
-RETRIEVAL_TOP_K = 3
+RETRIEVAL_TOP_K = 10  # Increased for comprehensive retrieval
