@@ -11,7 +11,7 @@ from agent import triage_ticket
 
 def main():
 
-    conversation_history = []
+    
     
     tickets = [
         (
